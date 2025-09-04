@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">URL Shortener</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form|crispy }}
+                    <button type="submit" class="btn btn-primary mt-3">Shorten URL</button>
+                </form>
+            </div>
+        </div>
+
+        {% if shortened_urls %}
+        <div class="card mt-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Recently Shortened URLs</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Short URL</th>
+                                <th>Original URL</th>
+                                <th>Clicks</th>
+                                <th>Expires</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for url in shortened_urls %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'redirect_to_original' url.short_code %}" target="_blank">
+                                        {{ request.scheme }}://{{ request.get_host }}/{{ url.short_code }}
+                                    </a>
+                                </td>
+                                <td class="text-truncate" style="max-width: 200px;">{{ url.original_url }}</td>
+                                <td>{{ url.click_count }}</td>
+                                <td>
+                                    {% if url.expires_at %}
+                                        {{ url.expires_at|date:"M d, Y H:i" }}
+                                    {% else %}
+                                        Never
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

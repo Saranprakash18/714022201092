@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">Details for {{ shortened_url.short_code }}</h4>
+        <a href="{% url 'stats' %}" class="btn btn-light btn-sm">Back to Statistics</a>
+    </div>
+    <div class="card-body">
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <h5>URL Information</h5>
+                <p><strong>Original URL:</strong> {{ shortened_url.original_url }}</p>
+                <p><strong>Short URL:</strong> 
+                    <a href="{% url 'redirect_to_original' shortened_url.short_code %}" target="_blank">
+                        {{ request.scheme }}://{{ request.get_host }}/{{ shortened_url.short_code }}
+                    </a>
+                </p>
+                <p><strong>Created:</strong> {{ shortened_url.created_at|date:"M d, Y H:i" }}</p>
+                <p><strong>Expires:</strong> 
+                    {% if shortened_url.expires_at %}
+                        {{ shortened_url.expires_at|date:"M d, Y H:i" }}
+                    {% else %}
+                        Never
+                    {% endif %}
+                </p>
+                <p><strong>Total Clicks:</strong> {{ shortened_url.click_count }}</p>
+            </div>
+        </div>
+
+        <h5>Click History</h5>
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>IP Address</th>
+                        <th>Referer</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for click in page_obj %}
+                    <tr>
+                        <td>{{ click.clicked_at|date:"M d, Y H:i" }}</td>
+                        <td>{{ click.ip_address }}</td>
+                        <td>{{ click.http_referer|default:"Direct" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" class="text-center">No clicks recorded yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if page_obj.has_other_pages %}
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                </li>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                </li>
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
