@@ -14,5 +14,5 @@ A Django-based URL shortener application with analytics.
 
 1. Clone the repository:
 ```bash
-git clone <https://github.com/Saranprakash18/714022201092.git>
+git clone <https://github.com/Saranprakash18/url_shortner.git>
 cd urlshortener
